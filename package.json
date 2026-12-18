@@ -1,0 +1,14 @@
+{
+  "name": "service-usage-ops-dashboard",
+  "version": "1.0.0",
+  "description": "Operations morning briefing dashboard and API for 30-day multi-service usage telemetry.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

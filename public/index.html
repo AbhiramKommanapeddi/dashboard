@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Morning Operations Briefing · Service Usage</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Operations Lead · Daily Triage</p>
+          <h1>Morning Operations Briefing</h1>
+          <p class="subtitle" id="dataset-subtitle">Loading 30-day service telemetry…</p>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="hygiene-pill" id="toggle-hygiene-btn" aria-expanded="false">
+            <span class="dot dot-info"></span>
+            <span id="hygiene-pill-text">Data Hygiene: checking…</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="hygiene-drawer hidden" id="hygiene-drawer" aria-label="Data Hygiene Log">
+        <div class="section-header">
+          <div>
+            <h2>Data Hygiene &amp; Rough Edges Handled</h2>
+            <p class="muted">
+              Every cleaning decision applied on load before computing KPIs or trends.
+            </p>
+          </div>
+          <button type="button" class="btn-ghost" id="close-hygiene-btn">Close</button>
+        </div>
+        <div class="hygiene-summary" id="hygiene-summary"></div>
+        <ul class="hygiene-list" id="hygiene-list"></ul>
+      </section>
+
+      <section class="controls-bar" aria-label="Dashboard Filters">
+        <div class="control-group">
+          <label for="service-filter">Service</label>
+          <select id="service-filter">
+            <option value="all">All Services (8)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="start-date">From</label>
+          <input type="date" id="start-date" />
+        </div>
+
+        <div class="control-group">
+          <label for="end-date">To</label>
+          <input type="date" id="end-date" />
+        </div>
+
+        <div class="control-group quick-ranges">
+          <span class="label-spacer">Window</span>
+          <div class="pill-row">
+            <button type="button" class="range-btn" data-days="7">Last 7d</button>
+            <button type="button" class="range-btn" data-days="14">Last 14d</button>
+            <button type="button" class="range-btn active" data-days="30">30d</button>
+          </div>
+        </div>
+
+        <div class="control-group search-group">
+          <label for="search-input">Search</label>
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Filter by service, region, date, or flag…"
+          />
+        </div>
+
+        <div class="control-group reset-group">
+          <span class="label-spacer">&nbsp;</span>
+          <button type="button" class="btn-ghost" id="reset-filters-btn">Reset</button>
+        </div>
+      </section>
+
+      <section class="insights-section" aria-label="Automated Briefing Insights">
+        <div class="section-header">
+          <h2>Needs Attention</h2>
+          <span class="muted">Automatically detected from reliability, latency, and spend shifts</span>
+        </div>
+        <div class="insights-grid" id="insights-grid"></div>
+      </section>
+
+      <section class="kpi-grid" id="kpi-grid" aria-label="Key Decision Metrics"></section>
+
+      <section class="charts-grid" aria-label="Daily Trends">
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h3>Reliability &amp; Latency Trend</h3>
+              <p class="muted" id="reliability-chart-subtitle">Daily error rate (%) and avg p95 latency (ms)</p>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><i class="swatch swatch-err"></i>Error Rate %</span>
+              <span class="legend-item"><i class="swatch swatch-p95"></i>Avg P95 ms</span>
+            </div>
+          </div>
+          <div class="chart-wrap" id="reliability-chart"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h3>Daily Spend &amp; Volume</h3>
+              <p class="muted" id="spend-chart-subtitle">Daily cost (USD) and request volume</p>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><i class="swatch swatch-cost"></i>Cost (USD)</span>
+              <span class="legend-item"><i class="swatch swatch-req"></i>Requests</span>
+            </div>
+          </div>
+          <div class="chart-wrap" id="spend-chart"></div>
+        </article>
+      </section>
+
+      <section class="panel" aria-label="Service Rollup">
+        <div class="panel-header">
+          <div>
+            <h3>Service Health &amp; Spend Breakdown</h3>
+            <p class="muted">Click any service row to filter the briefing; trend compares last 7 days vs prior baseline.</p>
+          </div>
+          <span class="muted" id="service-rollup-scope"></span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="service-table">
+            <thead>
+              <tr>
+                <th>Service</th>
+                <th>Status</th>
+                <th>Region</th>
+                <th class="num">Requests</th>
+                <th class="num">Error Rate</th>
+                <th class="num">7d Err Shift</th>
+                <th class="num">Avg P95</th>
+                <th class="num">7d P95 Shift</th>
+                <th class="num">Total Spend</th>
+                <th class="num">$/1k Req</th>
+              </tr>
+            </thead>
+            <tbody id="service-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Daily Telemetry Log">
+        <div class="panel-header">
+          <div>
+            <h3>Daily Telemetry Records</h3>
+            <p class="muted" id="rows-count-label">Showing 0 rows</p>
+          </div>
+        </div>
+        <div class="table-scroll table-scroll-tall">
+          <table class="data-table" id="rows-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Service</th>
+                <th>Region</th>
+                <th class="num">Requests</th>
+                <th class="num">Errors</th>
+                <th class="num">Error Rate</th>
+                <th class="num">P95 Latency</th>
+                <th class="num">Cost (USD)</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="rows-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div class="chart-tooltip hidden" id="chart-tooltip" role="status"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
